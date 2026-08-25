@@ -18,6 +18,10 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.lifecycle.createSavedStateHandle
 
+/**
+ * The main entry point for the cross-platform sample application UI.
+ * Demonstrates observing a [SampleViewModel] that preserves its state with Respawn.
+ */
 @Composable
 fun App() {
     val factory = viewModelFactory {
@@ -25,6 +29,7 @@ fun App() {
             SampleViewModel(createSavedStateHandle())
         }
     }
+    
     val viewModel: SampleViewModel = viewModel(factory = factory)
     val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -33,6 +38,7 @@ fun App() {
         contentAlignment = Alignment.Center
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text("Status: ${state.stateText}", color = Color.Gray)
             Text("Counter: ${state.counter}", color = Color.Black)
             Button(onClick = { viewModel.increment() }) {
                 Text("Increment")
@@ -42,7 +48,6 @@ fun App() {
                 onValueChange = { viewModel.updateText(it) },
                 label = { Text("Input Text") }
             )
-            Text("State: ${state.stateText}", color = Color.Black)
         }
     }
 }

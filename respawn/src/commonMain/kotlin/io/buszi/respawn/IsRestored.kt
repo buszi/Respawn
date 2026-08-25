@@ -8,13 +8,36 @@ import kotlin.contracts.ExperimentalContracts
 import kotlin.contracts.InvocationKind
 import kotlin.contracts.contract
 
+/**
+ * Checks if the state associated with the given [key] was successfully restored from process death.
+ * 
+ * **Note:** This function will only return a reliable value *after* [respawnMutableStateFlow] 
+ * has been called for the given key, as decoding must be attempted to determine success.
+ * 
+ * @param key The state key to check.
+ * @return `true` if the state was restored and successfully decoded, `false` otherwise.
+ */
 @MainThread
 fun SavedStateHandle.isRestored(key: String = DEFAULT_KEY): Boolean =
     get<Boolean>(key + IS_RESTORED_APPENDIX) ?: false
 
+/**
+ * Checks if the default state was successfully restored from process death.
+ * Must be called after `respawnMutableStateFlow` has been initialized for the default key.
+ */
 val SavedStateHandle.isRestored: Boolean
     @MainThread get() = isRestored()
 
+/**
+ * Executes the given [init] block if the state for [key] was NOT restored from process death.
+ * 
+ * This is useful for triggering initial data fetches or setup operations that should only 
+ * happen on fresh launches. Ensure this is called *after* [respawnMutableStateFlow].
+ * 
+ * @param key The state key to check.
+ * @param init The action to perform on fresh initialization.
+ * @return The [SavedStateHandle] for chaining.
+ */
 @OptIn(ExperimentalContracts::class)
 @MainThread
 inline fun SavedStateHandle.onInit(
@@ -30,6 +53,16 @@ inline fun SavedStateHandle.onInit(
     return this
 }
 
+/**
+ * Executes the given [restore] block if the state for [key] WAS restored from process death.
+ * 
+ * This is useful for triggering analytics, logging, or state invalidation operations when 
+ * the screen recovers from a killed process. Ensure this is called *after* [respawnMutableStateFlow].
+ * 
+ * @param key The state key to check.
+ * @param restore The action to perform upon restoration.
+ * @return The [SavedStateHandle] for chaining.
+ */
 @OptIn(ExperimentalContracts::class)
 @MainThread
 inline fun SavedStateHandle.onRestore(
