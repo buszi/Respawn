@@ -21,7 +21,7 @@ kotlin {
     jvm {
         compilerOptions { jvmTarget = JvmTarget.JVM_21 }
     }
-    js { browser() }
+    js { browser(); binaries.executable() }
     wasmJs { browser() }
     iosArm64()
     iosSimulatorArm64()
@@ -31,6 +31,9 @@ kotlin {
             api(libs.compose.runtime)
             api(libs.compose.ui)
             api(libs.compose.foundation)
+            api(libs.compose.material)
+            
+            implementation(libs.androidx.viewmodel.compose)
             implementation(project(":respawn"))
         }
     }
