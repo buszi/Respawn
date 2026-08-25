@@ -33,7 +33,8 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(libs.kotlinx.coroutines.core)
-            implementation(libs.kotlinx.serialization.json)
+            implementation(libs.kotlinx.serialization.core)
+            implementation(libs.androidx.viewmodel.savedstate)
         }
 
         commonTest.dependencies {
