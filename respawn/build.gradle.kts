@@ -8,6 +8,7 @@ plugins {
     alias(libs.plugins.android.kmp.library)
     alias(libs.plugins.maven.publish)
     alias(libs.plugins.kotlinx.serialization)
+    alias(libs.plugins.dokka)
 }
 
 kotlin {
@@ -76,4 +77,13 @@ mavenPublishing {
         }
     }
     if (project.hasProperty("signing.keyId")) signAllPublications()
+}
+
+dokka {
+    dokkaPublications.html {
+        outputDirectory.set(rootDir.resolve("docs"))
+    }
+    dokkaSourceSets.configureEach {
+        includes.from(file("MODULE.md"))
+    }
 }

@@ -8,6 +8,7 @@ kotlinx-serialization = "1.11.0"
 compose-multiplatform = "1.12.0"
 androidx-activityCompose = "1.13.0"
 androidx-lifecycle = "2.11.0"
+dokka = "2.2.0"
 
 [libraries]
 
@@ -34,3 +35,4 @@ compose-multiplatform = { id = "org.jetbrains.compose", version.ref = "compose-m
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 android-application = { id = "com.android.application", version.ref = "agp" }
+dokka = { id = "org.jetbrains.dokka", version.ref = "dokka" }

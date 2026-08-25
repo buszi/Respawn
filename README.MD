@@ -185,6 +185,18 @@ The repository contains a sample Compose Multiplatform application demonstrating
 
 ---
 
+## Documentation
+
+Generate the API documentation using Dokka:
+
+```bash
+./gradlew :respawn:dokkaGeneratePublicationHtml
+```
+
+Generated HTML docs will be exported to the `/docs` directory (configured for GitHub Pages).
+
+---
+
 ## License
 
 ```
