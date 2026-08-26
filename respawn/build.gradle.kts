@@ -13,7 +13,7 @@ plugins {
 
 kotlin {
     android {
-        namespace = "io.buszi.respawn.respawn"
+        namespace = "io.buszi.respawn"
         compileSdk = 37
         minSdk = 23
         compilerOptions {
@@ -33,9 +33,9 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            implementation(libs.kotlinx.coroutines.core)
-            implementation(libs.kotlinx.serialization.core)
-            implementation(libs.androidx.viewmodel.savedstate)
+            api(libs.kotlinx.coroutines.core)
+            api(libs.kotlinx.serialization.core)
+            api(libs.androidx.viewmodel.savedstate)
         }
 
         commonTest.dependencies {
@@ -45,16 +45,14 @@ kotlin {
     }
 }
 
-//Publishing your Kotlin Multiplatform library to Maven Central
-//https://www.jetbrains.com/help/kotlin-multiplatform-dev/multiplatform-publish-libraries.html
 mavenPublishing {
     publishToMavenCentral()
-    coordinates("io.buszi.respawn", "respawn", "1.0.0")
+    coordinates("io.github.buszi.respawn", "respawn", "1.0.0")
 
     pom {
         name = "Respawn"
-        description = "Kotlin Multiplatform library"
-        url = "github url" //todo
+        description = "Kotlin Multiplatform ViewModel state restoration after process death"
+        url = "https://github.com/buszi/Respawn"
 
         licenses {
             license {
@@ -66,14 +64,14 @@ mavenPublishing {
 
         developers {
             developer {
-                id = "" //todo github nickname
-                name = "" //todo full name
-                email = "" //todo email
+                id = "buszi"
+                name = "Kacper Wojciechowski"
+                email = "kacper.wojciechowski08090@gmail.com"
             }
         }
 
         scm {
-            url = "github url" //todo
+            url = "https://github.com/buszi/Respawn.git"
         }
     }
     if (project.hasProperty("signing.keyId")) signAllPublications()
