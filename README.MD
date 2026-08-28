@@ -1,5 +1,8 @@
 # Respawn
 
+[![Maven Central](https://img.shields.io/maven-central/v/io.github.buszi.respawn/respawn)](https://central.sonatype.com/artifact/io.github.buszi.respawn/respawn)
+[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
+
 Kotlin Multiplatform state preservation across process death.
 
 Respawn bridges Android's `SavedStateHandle` with `kotlinx.serialization` to seamlessly persist and recover screen state across process boundaries. It eliminates the need for `@Parcelize` or manual bundle manipulation by providing a standard, reactive `MutableStateFlow` backed by pure Kotlin serialization.
@@ -17,16 +20,14 @@ Traditionally, surviving process death meant:
 
 **Respawn solves this by letting you define your screen state as a standard Kotlin `@Serializable` data class and wrapping it in a `MutableStateFlow`.** It handles synchronous state saving and restoration under the hood without extra boilerplate.
 
----
-
-## Supported Targets
+## Supported Targets & Compatibility
 
 Respawn is built for Kotlin Multiplatform and supports:
-- **Android**
-- **iOS** (arm64, simulatorArm64)
-- **JVM** (Desktop)
-- **JavaScript** (Browser)
-- **WasmJS** (Browser)
+- **Android**: `minSdk = 21` (Android 5.0+), `compileSdk = 34` (Android 14+)
+- **iOS**: `iosArm64`, `iosSimulatorArm64`
+- **JVM**: `JVM_11` bytecode (Java 11+)
+- **JavaScript**: Browser (IR)
+- **WasmJS**: Browser
 
 ---
 
@@ -38,7 +39,7 @@ Add the dependency to your `commonMain` source set in `build.gradle.kts`:
 kotlin {
     sourceSets {
         commonMain.dependencies {
-            implementation("io.github.buszi.respawn:respawn:1.0.0")
+            implementation("io.github.buszi.respawn:respawn:1.0.1")
         }
     }
 }

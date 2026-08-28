@@ -14,16 +14,16 @@ plugins {
 kotlin {
     android {
         namespace = "io.buszi.respawn"
-        compileSdk = 37
-        minSdk = 23
+        compileSdk = 34
+        minSdk = 21
         compilerOptions {
-            jvmTarget = JvmTarget.JVM_21
+            jvmTarget = JvmTarget.JVM_11
         }
     }
 
     jvm {
         compilerOptions {
-            jvmTarget = JvmTarget.JVM_21
+            jvmTarget = JvmTarget.JVM_11
         }
     }
     js { browser() }
@@ -47,7 +47,7 @@ kotlin {
 
 mavenPublishing {
     publishToMavenCentral()
-    coordinates("io.github.buszi.respawn", "respawn", "1.0.0")
+    coordinates("io.github.buszi.respawn", "respawn", "1.0.1")
 
     pom {
         name = "Respawn"
