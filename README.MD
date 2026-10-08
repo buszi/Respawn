@@ -1,6 +1,6 @@
 # Respawn
 
-[![Maven Central](https://img.shields.io/maven-central/v/io.github.buszi.respawn/respawn)](https://central.sonatype.com/artifact/io.github.buszi.respawn/respawn)
+[![Maven Central](https://img.shields.io/maven-central/v/io.github.buszi.respawn/respawn.svg)](https://central.sonatype.com/artifact/io.github.buszi.respawn/respawn)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
 
 Kotlin Multiplatform state preservation across process death.
@@ -39,7 +39,7 @@ Add the dependency to your `commonMain` source set in `build.gradle.kts`:
 kotlin {
     sourceSets {
         commonMain.dependencies {
-            implementation("io.github.buszi.respawn:respawn:1.0.1")
+            implementation("io.github.buszi.respawn:respawn:1.0.2")
         }
     }
 }

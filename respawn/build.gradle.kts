@@ -48,7 +48,7 @@ kotlin {
 
 mavenPublishing {
     publishToMavenCentral()
-    coordinates("io.github.buszi.respawn", "respawn", "1.0.1")
+    coordinates("io.github.buszi.respawn", "respawn", "1.0.2")
 
     pom {
         name = "Respawn"
