@@ -23,7 +23,7 @@ kotlin {
         compilerOptions { jvmTarget = JvmTarget.JVM_21 }
     }
     js { browser(); binaries.executable() }
-    wasmJs { browser() }
+    wasmJs { browser(); binaries.executable() }
     iosArm64()
     iosSimulatorArm64()
 

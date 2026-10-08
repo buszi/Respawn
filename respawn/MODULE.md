@@ -21,9 +21,9 @@ Traditionally, surviving process death meant:
 ## Supported Targets & Compatibility
 
 Respawn is built for Kotlin Multiplatform and supports:
-- **Android**: `minSdk = 21` (Android 5.0+), `compileSdk = 34` (Android 14+)
+- **Android**: `minSdk = 23` (Android 6.0+), `compileSdk = 37` (Android 17+)
 - **iOS**: `iosArm64`, `iosSimulatorArm64`
-- **JVM**: `JVM_11` bytecode (Java 11+)
+- **JVM**: `JVM_21` bytecode (Java 21+)
 - **JavaScript**: Browser (IR)
 - **WasmJS**: Browser
 

@@ -14,16 +14,16 @@ plugins {
 kotlin {
     android {
         namespace = "io.buszi.respawn"
-        compileSdk = 34
-        minSdk = 21
+        compileSdk = 37
+        minSdk = 23
         compilerOptions {
-            jvmTarget = JvmTarget.JVM_11
+            jvmTarget = JvmTarget.JVM_21
         }
     }
 
     jvm {
         compilerOptions {
-            jvmTarget = JvmTarget.JVM_11
+            jvmTarget = JvmTarget.JVM_21
         }
     }
     js { browser() }
@@ -36,6 +36,7 @@ kotlin {
             api(libs.kotlinx.coroutines.core)
             api(libs.kotlinx.serialization.core)
             api(libs.androidx.viewmodel.savedstate)
+            api(libs.androidx.savedstate)
         }
 
         commonTest.dependencies {
