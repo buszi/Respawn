@@ -21,7 +21,7 @@ class SampleViewModel(
 
     // Note: Initialization of the flow must happen BEFORE using onInit/onRestore callbacks.
     private val mutableState = savedStateHandle.respawnMutableStateFlow(::ViewState)
-    
+
     /**
      * The observable UI state.
      */

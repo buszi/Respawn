@@ -7,7 +7,8 @@ import com.android.tools.lint.detector.api.Issue
 
 class RespawnIssueRegistry : IssueRegistry() {
     override val issues: List<Issue> = listOf(
-        RespawnOrderDetector.ISSUE_CALL_ORDER
+        RespawnOrderDetector.ISSUE_CALL_ORDER,
+        RespawnDuplicateKeyDetector.ISSUE_DUPLICATE_KEY,
     )
 
     override val api: Int = CURRENT_API

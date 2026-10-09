@@ -54,6 +54,40 @@ class GoodViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
 }
 ```
 
+### `RespawnDuplicateKey`
+
+- **Severity**: Error
+- **Category**: Correctness
+- **Description**: Detects when multiple `respawnMutableStateFlow` calls in the same class reuse the same key (or when multiple flows use the default key without specifying unique keys).
+
+Each `respawnMutableStateFlow` registers a `SavedStateProvider` in `SavedStateHandle` to preserve state across process termination. Reusing a key causes state collisions and overwrites saved data.
+
+#### Incorrect Usage
+
+```kotlin
+class BadViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
+    // ❌ ERROR: Both flows use the default state key
+    val userFlow = savedStateHandle.respawnMutableStateFlow(init = { User() })
+    val settingsFlow = savedStateHandle.respawnMutableStateFlow(init = { Settings() })
+}
+```
+
+#### Correct Usage
+
+```kotlin
+class GoodViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
+    // ✅ OK: Distinct keys for each flow
+    val userFlow = savedStateHandle.respawnMutableStateFlow(
+        init = { User() },
+        key = "user_state"
+    )
+    val settingsFlow = savedStateHandle.respawnMutableStateFlow(
+        init = { Settings() },
+        key = "settings_state"
+    )
+}
+```
+
 ### Custom Keys
 
 When managing multiple state flows with custom keys, the lint detector ensures each callback matches an existing flow with the identical key:
