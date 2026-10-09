@@ -35,7 +35,7 @@ Add the dependency to your `commonMain` source set in `build.gradle.kts`:
 kotlin {
     sourceSets {
         commonMain.dependencies {
-            implementation("io.github.buszi.respawn:respawn:1.0.2")
+            implementation("io.github.buszi.respawn:respawn:1.1.0")
         }
     }
 }
