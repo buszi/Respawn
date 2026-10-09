@@ -2,6 +2,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     alias(libs.plugins.kotlin.jvm)
+    alias(libs.plugins.dokka)
 }
 
 java {
@@ -35,5 +36,11 @@ tasks.jar {
         attributes(
             "Lint-Registry-v2" to "io.buszi.respawn.lint.RespawnIssueRegistry"
         )
+    }
+}
+
+dokka {
+    dokkaSourceSets.configureEach {
+        includes.from(file("MODULE.md"))
     }
 }

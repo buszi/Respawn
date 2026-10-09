@@ -34,8 +34,8 @@ import org.jetbrains.uast.getContainingUClass
 import org.jetbrains.uast.getContainingUFile
 
 /**
- * A detector that checks whether [onInit], [onRestore], or [isRestored] are invoked 
- * before [respawnMutableStateFlow] has been initialized in the class.
+ * A detector that checks whether `onInit`, `onRestore`, or `isRestored` are invoked 
+ * before `respawnMutableStateFlow` has been initialized in the class.
  */
 class RespawnOrderDetector : Detector(), SourceCodeScanner {
 
