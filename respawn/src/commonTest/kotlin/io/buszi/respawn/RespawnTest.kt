@@ -137,6 +137,50 @@ class RespawnTest {
     }
 
     @Test
+    fun testMultipleCustomKeysInSameHandle() {
+        val handle = SavedStateHandle()
+        val flowA = handle.respawnMutableStateFlow(init = { TestState(count = 10) }, key = "key_a")
+        val flowB = handle.respawnMutableStateFlow(init = { TestState(count = 20) }, key = "key_b")
+
+        assertFalse(handle.isRestored("key_a"))
+        assertFalse(handle.isRestored("key_b"))
+        assertEquals(10, flowA.value.count)
+        assertEquals(20, flowB.value.count)
+
+        val savedA = encodeToSavedState(TestState.serializer(), TestState(count = 100))
+        val restoredHandle = SavedStateHandle(
+            mapOf("key_a" to savedA)
+        )
+        val restoredFlowA = restoredHandle.respawnMutableStateFlow(init = { TestState(count = 10) }, key = "key_a")
+        val restoredFlowB = restoredHandle.respawnMutableStateFlow(init = { TestState(count = 20) }, key = "key_b")
+
+        assertTrue(restoredHandle.isRestored("key_a"))
+        assertFalse(restoredHandle.isRestored("key_b"))
+        assertEquals(100, restoredFlowA.value.count)
+        assertEquals(20, restoredFlowB.value.count)
+    }
+
+    @Test
+    fun testStateModificationAndSavedStateProvider() {
+        val handle = SavedStateHandle()
+        val flow = handle.respawnMutableStateFlow(init = { TestState(count = 1) })
+
+        val provider = handle.savedStateProvider()
+        val initialState = provider.saveState()
+
+        val restoredHandle1 = SavedStateHandle.createHandle(initialState, null)
+        val restoredFlow1 = restoredHandle1.respawnMutableStateFlow(init = { TestState(count = 0) })
+        assertEquals(1, restoredFlow1.value.count)
+
+        flow.value = TestState(count = 999)
+        val updatedState = provider.saveState()
+
+        val restoredHandle2 = SavedStateHandle.createHandle(updatedState, null)
+        val restoredFlow2 = restoredHandle2.respawnMutableStateFlow(init = { TestState(count = 0) })
+        assertEquals(999, restoredFlow2.value.count)
+    }
+
+    @Test
     fun testDecodeFailureFallsBackToInit() {
         val corruptedSavedState = savedState {
             putInt("invalid_field", 123)
@@ -149,5 +193,25 @@ class RespawnTest {
 
         assertFalse(handle.isRestored, "isRestored should be false on decode failure")
         assertEquals(7, flow.value.count, "State should fall back to init() value on decode failure")
+    }
+
+    @Test
+    fun testSerializationErrorCallbackOnDecode() {
+        var errorReported: Throwable? = null
+        val corruptedSavedState = savedState {
+            putInt("invalid_field", 123)
+        }
+        val handle = SavedStateHandle(
+            mapOf(RespawnDefaults.DEFAULT_KEY to corruptedSavedState)
+        )
+
+        val flow = handle.respawnMutableStateFlow(
+            init = { TestState(count = 7) },
+            onSerializationError = { errorReported = it }
+        )
+
+        assertFalse(handle.isRestored)
+        assertEquals(7, flow.value.count)
+        assertTrue(errorReported != null, "onSerializationError should be triggered on decode failure")
     }
 }
