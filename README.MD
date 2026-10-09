@@ -176,9 +176,10 @@ class MyViewModelTest {
 
 ## Built-in Lint Checks
 
-Respawn bundles custom Android Lint checks to prevent common lifecycle pitfalls at compile time:
+Respawn bundles custom Android Lint checks to prevent common pitfalls at compile time:
 
 - **`RespawnCallOrder`**: Verifies that `onInit`, `onRestore`, and `isRestored` are not invoked before `respawnMutableStateFlow` is initialized, and warns if `respawnMutableStateFlow` is missing for the specified key.
+- **`RespawnDuplicateKey`**: Detects when multiple `respawnMutableStateFlow` calls within the same class reuse the same key or multiple flows reuse the default key without specifying unique keys.
 
 ---
 
