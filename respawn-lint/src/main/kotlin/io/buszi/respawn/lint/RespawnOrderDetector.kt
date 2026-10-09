@@ -14,6 +14,7 @@ import com.intellij.psi.PsiMethod
 import com.intellij.psi.PsiRecursiveElementWalkingVisitor
 import org.jetbrains.kotlin.psi.KtAnonymousInitializer
 import org.jetbrains.kotlin.psi.KtCallExpression
+import org.jetbrains.kotlin.psi.KtCallableReferenceExpression
 import org.jetbrains.kotlin.psi.KtClassOrObject
 import org.jetbrains.kotlin.psi.KtDotQualifiedExpression
 import org.jetbrains.kotlin.psi.KtExpression
@@ -231,9 +232,15 @@ class RespawnOrderDetector : Detector(), SourceCodeScanner {
         val positionalArgs = call.valueArguments.filter { !it.isNamed() && it !is KtLambdaArgument }
 
         if (calleeName == "respawnMutableStateFlow") {
-            if (positionalArgs.size >= 2) {
-                val keyExpr = positionalArgs[1].getArgumentExpression()
+            if (positionalArgs.size >= 3) {
+                val keyExpr = positionalArgs[2].getArgumentExpression()
                 return extractKeyString(keyExpr)
+            } else if (positionalArgs.size == 2) {
+                val firstExpr = positionalArgs[0].getArgumentExpression()
+                if (firstExpr is KtLambdaExpression || firstExpr is KtCallableReferenceExpression) {
+                    val keyExpr = positionalArgs[1].getArgumentExpression()
+                    return extractKeyString(keyExpr)
+                }
             }
         } else if (calleeName == "onInit" || calleeName == "onRestore" || calleeName == "isRestored") {
             if (positionalArgs.isNotEmpty()) {
