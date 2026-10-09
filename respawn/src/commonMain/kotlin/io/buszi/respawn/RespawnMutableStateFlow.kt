@@ -40,6 +40,7 @@ inline fun <T> SavedStateHandle.respawnMutableStateFlow(
     init: () -> T,
     key: String = RespawnDefaults.DEFAULT_KEY,
     configuration: SavedStateConfiguration = SavedStateConfiguration.DEFAULT,
+    crossinline onSerializationError: (Throwable) -> Unit = {},
 ): MutableStateFlow<T> {
     contract {
         callsInPlace(init, InvocationKind.AT_MOST_ONCE)
@@ -48,6 +49,7 @@ inline fun <T> SavedStateHandle.respawnMutableStateFlow(
     val delegate: MutableStateFlow<T> = (this[key] as? SavedState)
         ?.let { savedState ->
             runCatching { decodeFromSavedState(serializer, savedState, configuration) }
+                .onFailure(onSerializationError)
                 .getOrNull()
         }
         ?.let { restored ->
@@ -61,6 +63,7 @@ inline fun <T> SavedStateHandle.respawnMutableStateFlow(
 
     setSavedStateProvider(key) {
         runCatching { encodeToSavedState(serializer, delegate.value, configuration) }
+            .onFailure(onSerializationError)
             .getOrElse { savedState() }
     }
 
@@ -89,6 +92,7 @@ inline fun <reified T> SavedStateHandle.respawnMutableStateFlow(
     init: () -> T,
     key: String = RespawnDefaults.DEFAULT_KEY,
     configuration: SavedStateConfiguration = SavedStateConfiguration.DEFAULT,
+    crossinline onSerializationError: (Throwable) -> Unit = {},
 ): MutableStateFlow<T> {
     contract {
         callsInPlace(init, InvocationKind.AT_MOST_ONCE)
@@ -99,5 +103,6 @@ inline fun <reified T> SavedStateHandle.respawnMutableStateFlow(
         init = init,
         key = key,
         configuration = configuration,
+        onSerializationError = onSerializationError,
     )
 }
