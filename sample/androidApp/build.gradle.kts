@@ -31,4 +31,5 @@ kotlin {
 dependencies {
     implementation(project(":sample:sharedUI"))
     implementation(libs.androidx.activityCompose)
+    lintChecks(project(":respawn-lint"))
 }

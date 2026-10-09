@@ -29,6 +29,7 @@ dependencyResolutionManagement {
     }
 }
 include(":respawn")
+include(":respawn-lint")
 include(":sample:sharedUI")
 include(":sample:androidApp")
 include(":sample:desktopApp")

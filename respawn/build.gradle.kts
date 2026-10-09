@@ -46,6 +46,10 @@ kotlin {
     }
 }
 
+dependencies {
+    lintPublish(project(":respawn-lint"))
+}
+
 mavenPublishing {
     publishToMavenCentral()
     coordinates("io.github.buszi.respawn", "respawn", "1.0.2")

@@ -46,3 +46,7 @@ kotlin {
         }
     }
 }
+
+dependencies {
+    lintChecks(project(":respawn-lint"))
+}

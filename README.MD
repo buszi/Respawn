@@ -174,6 +174,14 @@ class MyViewModelTest {
 
 ---
 
+## Built-in Lint Checks
+
+Respawn bundles custom Android Lint checks to prevent common lifecycle pitfalls at compile time:
+
+- **`RespawnCallOrder`**: Verifies that `onInit`, `onRestore`, and `isRestored` are not invoked before `respawnMutableStateFlow` is initialized, and warns if `respawnMutableStateFlow` is missing for the specified key.
+
+---
+
 ## Running the Sample Application
 
 The repository contains a sample Compose Multiplatform application demonstrating Respawn in action across all supported targets:

@@ -10,8 +10,13 @@ androidx-activityCompose = "1.13.0"
 androidx-lifecycle = "2.11.0"
 androidx-savedstate = "1.4.0"
 dokka = "2.2.0"
+android-lint = "32.4.1"
 
 [libraries]
+
+lint-api = { module = "com.android.tools.lint:lint-api", version.ref = "android-lint" }
+lint-checks = { module = "com.android.tools.lint:lint-checks", version.ref = "android-lint" }
+lint-tests = { module = "com.android.tools.lint:lint-tests", version.ref = "android-lint" }
 
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinx-coroutines" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinx-coroutines" }
