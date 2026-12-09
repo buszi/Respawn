@@ -35,12 +35,12 @@ import kotlin.contracts.contract
  */
 @OptIn(ExperimentalContracts::class)
 @MainThread
-inline fun <T> SavedStateHandle.respawnMutableStateFlow(
+fun <T> SavedStateHandle.respawnMutableStateFlow(
     serializer: KSerializer<T>,
     init: () -> T,
     key: String = RespawnDefaults.DEFAULT_KEY,
     configuration: SavedStateConfiguration = SavedStateConfiguration.DEFAULT,
-    crossinline onSerializationError: (Throwable) -> Unit = {},
+    onSerializationError: (Throwable) -> Unit = {},
 ): MutableStateFlow<T> {
     contract {
         callsInPlace(init, InvocationKind.AT_MOST_ONCE)
@@ -89,10 +89,10 @@ inline fun <T> SavedStateHandle.respawnMutableStateFlow(
 @OptIn(ExperimentalContracts::class)
 @MainThread
 inline fun <reified T> SavedStateHandle.respawnMutableStateFlow(
-    init: () -> T,
+    noinline init: () -> T,
     key: String = RespawnDefaults.DEFAULT_KEY,
     configuration: SavedStateConfiguration = SavedStateConfiguration.DEFAULT,
-    crossinline onSerializationError: (Throwable) -> Unit = {},
+    noinline onSerializationError: (Throwable) -> Unit = {},
 ): MutableStateFlow<T> {
     contract {
         callsInPlace(init, InvocationKind.AT_MOST_ONCE)
