@@ -150,6 +150,29 @@ init {
 
 ---
 
+## Handling Serialization Errors
+
+Serialization can fail, for example when a field isn't serializable or when the shape of your state changed between app versions. When that happens Respawn never crashes: a failed restore falls back to `init`, and a failed save stores an empty state.
+
+By default these errors are printed with `println`. To send them to your own logger or crash reporter, set a global handler once at app startup:
+
+```kotlin
+Respawn.errorHandler = RespawnErrorHandler { key, error ->
+    Log.w("Respawn", "Failed to save or restore '$key'", error)
+}
+```
+
+To handle errors for a single flow, pass `onSerializationError`. It replaces the global handler for that flow:
+
+```kotlin
+val state = savedStateHandle.respawnMutableStateFlow(
+    init = ::ScreenState,
+    onSerializationError = { error -> analytics.track("state_restore_failed", error) },
+)
+```
+
+---
+
 ## Unit Testing
 
 Because `SavedStateHandle` is multiplatform in Jetpack Lifecycle, testing ViewModels that use Respawn is straightforward and requires no mocking:

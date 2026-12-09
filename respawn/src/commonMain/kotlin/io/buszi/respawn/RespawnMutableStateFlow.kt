@@ -31,6 +31,8 @@ import kotlin.contracts.contract
  * @param init A lambda that provides the initial value if no saved state is found, or if decoding fails.
  * @param key The key used to store the state in the [SavedStateHandle]. Defaults to [RespawnDefaults.DEFAULT_KEY].
  * @param configuration The configuration to use when encoding/decoding the state.
+ * @param onSerializationError Called when encoding or decoding the state fails. When `null` (the default),
+ * the error goes to [Respawn.errorHandler] instead.
  * @return A [MutableStateFlow] containing the initial or restored state.
  */
 @OptIn(ExperimentalContracts::class)
@@ -40,16 +42,20 @@ fun <T> SavedStateHandle.respawnMutableStateFlow(
     init: () -> T,
     key: String = RespawnDefaults.DEFAULT_KEY,
     configuration: SavedStateConfiguration = SavedStateConfiguration.DEFAULT,
-    onSerializationError: (Throwable) -> Unit = {},
+    onSerializationError: ((Throwable) -> Unit)? = null,
 ): MutableStateFlow<T> {
     contract {
         callsInPlace(init, InvocationKind.AT_MOST_ONCE)
     }
 
+    // Resolved when the error happens, so a handler set after this call is still used.
+    val reportError: (Throwable) -> Unit = onSerializationError
+        ?: { error -> Respawn.errorHandler.onSerializationError(key, error) }
+
     val delegate: MutableStateFlow<T> = (this[key] as? SavedState)
         ?.let { savedState ->
             runCatching { decodeFromSavedState(serializer, savedState, configuration) }
-                .onFailure(onSerializationError)
+                .onFailure(reportError)
                 .getOrNull()
         }
         ?.let { restored ->
@@ -63,7 +69,7 @@ fun <T> SavedStateHandle.respawnMutableStateFlow(
 
     setSavedStateProvider(key) {
         runCatching { encodeToSavedState(serializer, delegate.value, configuration) }
-            .onFailure(onSerializationError)
+            .onFailure(reportError)
             .getOrElse { savedState() }
     }
 
@@ -84,6 +90,8 @@ fun <T> SavedStateHandle.respawnMutableStateFlow(
  * @param init A lambda that provides the initial value if no saved state is found, or if decoding fails.
  * @param key The key used to store the state in the [SavedStateHandle]. Defaults to [RespawnDefaults.DEFAULT_KEY].
  * @param configuration The configuration to use when encoding/decoding the state.
+ * @param onSerializationError Called when encoding or decoding the state fails. When `null` (the default),
+ * the error goes to [Respawn.errorHandler] instead.
  * @return A [MutableStateFlow] containing the initial or restored state.
  */
 @OptIn(ExperimentalContracts::class)
@@ -92,7 +100,7 @@ inline fun <reified T> SavedStateHandle.respawnMutableStateFlow(
     noinline init: () -> T,
     key: String = RespawnDefaults.DEFAULT_KEY,
     configuration: SavedStateConfiguration = SavedStateConfiguration.DEFAULT,
-    noinline onSerializationError: (Throwable) -> Unit = {},
+    noinline onSerializationError: ((Throwable) -> Unit)? = null,
 ): MutableStateFlow<T> {
     contract {
         callsInPlace(init, InvocationKind.AT_MOST_ONCE)
