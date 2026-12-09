@@ -3,6 +3,7 @@
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
@@ -15,12 +16,24 @@ plugins {
 kotlin {
     explicitApi()
 
+    // Build with the current compiler but compile for an older Kotlin, so JVM and Android consumers can use
+    // Kotlin 2.0+ and aren't forced onto a newer kotlin-stdlib. Klib targets (iOS, JS, Wasm) can't go below the
+    // compiler version, see the JS and Wasm stdlib dependencies below.
+    val minKotlin = libs.versions.respawn.kotlin.get()
+    coreLibrariesVersion = minKotlin
+    compilerOptions {
+        languageVersion.set(KotlinVersion.fromVersion(minKotlin.substringBeforeLast('.')))
+        apiVersion.set(KotlinVersion.fromVersion(minKotlin.substringBeforeLast('.')))
+        // The old language version is deliberate, don't warn about it.
+        freeCompilerArgs.add("-Xsuppress-version-warnings")
+    }
+
     abiValidation()
 
     android {
         namespace = "io.buszi.respawn"
         compileSdk = 37
-        minSdk = 23
+        minSdk = 21
         compilerOptions {
             jvmTarget = JvmTarget.JVM_11
         }
@@ -44,9 +57,18 @@ kotlin {
             api(libs.androidx.savedstate)
         }
 
+        // The JS and Wasm stdlib must match the compiler version, so coreLibrariesVersion can't apply there.
+        jsMain.dependencies {
+            implementation(kotlin("stdlib", libs.versions.kotlin.get()))
+            implementation(kotlin("dom-api-compat", libs.versions.kotlin.get()))
+        }
+        wasmJsMain.dependencies {
+            implementation(kotlin("stdlib", libs.versions.kotlin.get()))
+        }
+
         commonTest.dependencies {
-            implementation(kotlin("test"))
-            implementation(libs.kotlinx.coroutines.test)
+            // Test-only, never published: use the compiler's version, which JS and Wasm require.
+            implementation(kotlin("test", libs.versions.kotlin.get()))
         }
     }
 }

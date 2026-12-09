@@ -21,11 +21,15 @@ Traditionally, surviving process death meant:
 ## Supported Targets & Compatibility
 
 Respawn is built for Kotlin Multiplatform and supports:
-- **Android**: `minSdk = 23` (Android 6.0+), `compileSdk = 37` (Android 17+)
+- **Android**: `minSdk = 21` (Android 5.0+)
 - **iOS**: `iosArm64`, `iosSimulatorArm64`
 - **JVM**: `JVM_11` bytecode (Java 11+)
 - **JavaScript**: Browser (IR)
 - **WasmJS**: Browser
+
+Kotlin: **2.0+** on Android and JVM, **2.4+** on iOS, JS and Wasm (Kotlin/Native, JS and Wasm libraries can only be read by a compiler at least as new as the one that built them).
+
+Respawn is built against the oldest dependency versions it supports (lifecycle 2.9.2, savedstate 1.4.0, kotlinx-coroutines 1.9.0, kotlinx-serialization 1.7.3), so it never forces upgrades on your project.
 
 ## Installation
 
