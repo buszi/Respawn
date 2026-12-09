@@ -17,13 +17,13 @@ kotlin {
         compileSdk = 37
         minSdk = 23
         compilerOptions {
-            jvmTarget = JvmTarget.JVM_21
+            jvmTarget = JvmTarget.JVM_11
         }
     }
 
     jvm {
         compilerOptions {
-            jvmTarget = JvmTarget.JVM_21
+            jvmTarget = JvmTarget.JVM_11
         }
     }
     js { browser() }
