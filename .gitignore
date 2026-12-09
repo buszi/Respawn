@@ -16,3 +16,4 @@ Pods/
 *.gpg
 *yarn.lock
 key.gpg
+/docs

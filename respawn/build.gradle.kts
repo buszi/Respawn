@@ -84,7 +84,7 @@ mavenPublishing {
             url = "https://github.com/buszi/Respawn.git"
         }
     }
-    if (project.hasProperty("signing.keyId")) signAllPublications()
+    if (project.hasProperty("signing.keyId") || project.hasProperty("signingInMemoryKey")) signAllPublications()
 }
 
 dokka {
