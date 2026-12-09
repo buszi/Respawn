@@ -214,4 +214,35 @@ class RespawnTest {
         assertEquals(7, flow.value.count)
         assertTrue(errorReported != null, "onSerializationError should be triggered on decode failure")
     }
+
+    @Test
+    fun testRestoredNullIsKeptWhenInitIsNonNull() {
+        val handle = SavedStateHandle()
+        val flow = handle.respawnMutableStateFlow<TestState?>(init = { TestState(count = 1) })
+        flow.value = null
+
+        val restoredHandle = SavedStateHandle.createHandle(handle.savedStateProvider().saveState(), null)
+        val restoredFlow = restoredHandle.respawnMutableStateFlow<TestState?>(init = { TestState(count = 1) })
+
+        assertNull(restoredFlow.value, "A saved null should be restored as null, not replaced by init()")
+        assertTrue(restoredHandle.isRestored, "A successfully decoded null should count as restored")
+    }
+
+    @Test
+    fun testRestoredNullRunsOnRestoreNotOnInit() {
+        val handle = SavedStateHandle()
+        handle.respawnMutableStateFlow<TestState?>(init = { null })
+
+        val restoredHandle = SavedStateHandle.createHandle(handle.savedStateProvider().saveState(), null)
+        restoredHandle.respawnMutableStateFlow<TestState?>(init = { null })
+
+        var initCalled = false
+        var restoreCalled = false
+        restoredHandle
+            .onInit { initCalled = true }
+            .onRestore { restoreCalled = true }
+
+        assertFalse(initCalled, "onInit should not run when a null state was restored")
+        assertTrue(restoreCalled, "onRestore should run when a null state was restored")
+    }
 }

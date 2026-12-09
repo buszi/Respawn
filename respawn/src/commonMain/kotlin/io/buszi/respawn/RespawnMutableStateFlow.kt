@@ -52,20 +52,17 @@ fun <T> SavedStateHandle.respawnMutableStateFlow(
     val reportError: (Throwable) -> Unit = onSerializationError
         ?: { error -> Respawn.errorHandler.onSerializationError(key, error) }
 
-    val delegate: MutableStateFlow<T> = (this[key] as? SavedState)
-        ?.let { savedState ->
-            runCatching { decodeFromSavedState(serializer, savedState, configuration) }
-                .onFailure(reportError)
-                .getOrNull()
-        }
-        ?.let { restored ->
-            this[key + IS_RESTORED_APPENDIX] = true
-            MutableStateFlow(restored)
-        }
-        ?: run {
-            this[key + IS_RESTORED_APPENDIX] = false
-            MutableStateFlow(init())
-        }
+    // Decide on success rather than on a null value: for a nullable T, null is a valid restored state.
+    val decoded: Result<T>? = (this[key] as? SavedState)?.let { savedState ->
+        runCatching { decodeFromSavedState(serializer, savedState, configuration) }
+            .onFailure(reportError)
+    }
+    val restored = decoded?.isSuccess == true
+    this[key + IS_RESTORED_APPENDIX] = restored
+
+    val delegate: MutableStateFlow<T> = MutableStateFlow(
+        if (decoded != null && restored) decoded.getOrThrow() else init()
+    )
 
     setSavedStateProvider(key) {
         runCatching { encodeToSavedState(serializer, delegate.value, configuration) }
