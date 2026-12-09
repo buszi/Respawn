@@ -79,7 +79,7 @@ dependencies {
 
 mavenPublishing {
     publishToMavenCentral()
-    coordinates("io.github.buszi.respawn", "respawn", "1.1.0")
+    coordinates("io.github.buszi.respawn", "respawn", "1.2.0")
 
     pom {
         name = "Respawn"
