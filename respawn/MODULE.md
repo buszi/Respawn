@@ -1,156 +1,38 @@
 # Module respawn
 
-[![Maven Central](https://img.shields.io/maven-central/v/io.github.buszi.respawn/respawn.svg)](https://central.sonatype.com/artifact/io.github.buszi.respawn/respawn)
-[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
+Kotlin Multiplatform state preservation across process death: a `MutableStateFlow` of any `@Serializable` type,
+saved to and restored from a `SavedStateHandle`.
 
-Kotlin Multiplatform state preservation across process death.
+This is the API reference. For setup, a walkthrough, testing tips and the bundled lint checks, see the
+[guide on GitHub](https://github.com/buszi/Respawn#readme).
 
-Respawn bridges Android's `SavedStateHandle` with `kotlinx.serialization` to seamlessly persist and recover screen state across process boundaries. It eliminates the need for `@Parcelize` or manual bundle manipulation by providing a standard, reactive `MutableStateFlow` backed by pure Kotlin serialization.
+## Entry points
 
-## Why Respawn?
-
-In modern Android and Kotlin Multiplatform apps, `ViewModel` effortlessly survives configuration changes like screen rotations. However, when the OS kills the application process in the background due to memory pressure, all in-memory ViewModel state is lost.
-
-Traditionally, surviving process death meant:
-- Storing individual primitive keys manually in `SavedStateHandle`.
-- Using Android-specific `@Parcelize` annotations on data classes, breaking multiplatform purity.
-- Writing tedious bundle mapping code.
-
-**Respawn solves this by letting you define your screen state as a standard Kotlin `@Serializable` data class and wrapping it in a `MutableStateFlow`.** It handles synchronous state saving and restoration under the hood without extra boilerplate.
-
-## Supported Targets & Compatibility
-
-Respawn is built for Kotlin Multiplatform and supports:
-- **Android**: `minSdk = 21` (Android 5.0+)
-- **iOS**: `iosArm64`, `iosSimulatorArm64`
-- **JVM**: `JVM_11` bytecode (Java 11+)
-- **JavaScript**: Browser (IR)
-- **WasmJS**: Browser
-
-Kotlin: **2.0+** on Android and JVM, **2.4+** on iOS, JS and Wasm (Kotlin/Native, JS and Wasm libraries can only be read by a compiler at least as new as the one that built them).
-
-Respawn is built against the oldest dependency versions it supports (lifecycle 2.9.2, savedstate 1.4.0, kotlinx-coroutines 1.9.0, kotlinx-serialization 1.7.3), so it never forces upgrades on your project.
-
-## Installation
-
-Add the dependency to your `commonMain` source set in `build.gradle.kts`:
+- [respawnMutableStateFlow][io.buszi.respawn.respawnMutableStateFlow]: creates the state flow. It's restored after
+  process death and saved automatically.
+- [onInit][io.buszi.respawn.onInit] and [onRestore][io.buszi.respawn.onRestore]: run code only on a fresh start or only
+  after a restore. Call them after creating the flow.
+- [isRestored][io.buszi.respawn.isRestored]: whether the state for a key was restored.
+- [Respawn.errorHandler][io.buszi.respawn.Respawn.errorHandler]: an app-wide [RespawnErrorHandler][io.buszi.respawn.RespawnErrorHandler]
+  for serialization errors. Errors are printed by default.
+- [RespawnDefaults][io.buszi.respawn.RespawnDefaults]: the default state key, useful in tests.
 
 ```kotlin
-kotlin {
-    sourceSets {
-        commonMain.dependencies {
-            implementation("io.github.buszi.respawn:respawn:1.1.0")
-        }
-    }
-}
-```
-
-## Quick Start
-
-Define your UI state as a `@Serializable` data class and initialize it inside your `ViewModel` using `respawnMutableStateFlow`:
-
-```kotlin
-import androidx.lifecycle.SavedStateHandle
-import androidx.lifecycle.ViewModel
-import io.buszi.respawn.onInit
-import io.buszi.respawn.onRestore
-import io.buszi.respawn.respawnMutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
-import kotlinx.serialization.Serializable
-
 @Serializable
-data class ScreenState(
-    val counter: Int = 0,
-    val textInput: String = ""
-)
+data class ScreenState(val counter: Int = 0)
 
-class MyViewModel(
-    savedStateHandle: SavedStateHandle
-) : ViewModel() {
-
-    // 1. Initialize your flow; automatically restored on process death
+class MyViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
     private val mutableState = savedStateHandle.respawnMutableStateFlow(::ScreenState)
     val state = mutableState.asStateFlow()
 
     init {
-        // 2. React to lifecycle events
-        savedStateHandle.onInit {
-            // Runs only on fresh application launches (e.g. initial network fetch)
-        }.onRestore {
-            // Runs only when recovering from process death (e.g. reload cached data or track analytics)
-        }
-    }
-
-    fun increment() {
-        // 3. Update flow normally; state will be preserved automatically
-        mutableState.update { it.copy(counter = it.counter + 1) }
+        savedStateHandle
+            .onInit { /* fresh start */ }
+            .onRestore { /* restored after process death */ }
     }
 }
 ```
 
-## Multiple State Flows
+# Package io.buszi.respawn
 
-If a single `ViewModel` manages multiple independent UI components, dialogs, or sheets, you can pass custom keys:
-
-```kotlin
-class DashboardViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
-
-    val mainState = savedStateHandle.respawnMutableStateFlow(
-        init = { MainState() },
-        key = "main_state"
-    )
-
-    val filterState = savedStateHandle.respawnMutableStateFlow(
-        init = { FilterState() },
-        key = "filter_state"
-    )
-}
-```
-
-## Performance & Memory: Using `@Transient`
-
-`SavedStateHandle` is subject to operating system transaction limits (such as Android's 1MB transaction buffer). Serializing large collections or heavy data structures into the saved state bundle can degrade performance or trigger `TransactionTooLargeException`.
-
-For data that can be quickly re-fetched or loaded from a local database/cache (such as feed items, paginated lists, or search results), use the `@Transient` annotation from `kotlinx.serialization` to exclude them from state persistence:
-
-```kotlin
-@Serializable
-data class FeedState(
-    val selectedTab: String = "Home",                      // Persisted across process death
-    @Transient val feedItems: List<FeedItem> = emptyList() // Omitted from serialization
-)
-```
-
-Upon restoration, `selectedTab` is retained, and you can reload `feedItems` from your local database inside `onRestore`:
-
-```kotlin
-init {
-    savedStateHandle.onInit {
-        fetchFeedFromNetwork(state.value.selectedTab)
-    }.onRestore {
-        loadCachedFeedFromDatabase(state.value.selectedTab)
-    }
-}
-```
-
-## Handling Serialization Errors
-
-Serialization can fail, for example when a field isn't serializable or when the shape of your state changed between app versions. When that happens Respawn never crashes: a failed restore falls back to `init`, and a failed save stores an empty state.
-
-By default these errors are printed with `println`. To send them to your own logger or crash reporter, set a global handler once at app startup:
-
-```kotlin
-Respawn.errorHandler = RespawnErrorHandler { key, error ->
-    Log.w("Respawn", "Failed to save or restore '$key'", error)
-}
-```
-
-To handle errors for a single flow, pass `onSerializationError`. It replaces the global handler for that flow:
-
-```kotlin
-val state = savedStateHandle.respawnMutableStateFlow(
-    init = ::ScreenState,
-    onSerializationError = { error -> analytics.track("state_restore_failed", error) },
-)
-```
+Creating, observing and configuring state that survives process death.

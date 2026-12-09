@@ -115,5 +115,26 @@ dokka {
     }
     dokkaSourceSets.configureEach {
         includes.from(file("MODULE.md"))
+
+        // Link each declaration to its source on GitHub. The docs workflow runs on a release tag, so links point
+        // at that tag; local builds point at main.
+        sourceLink {
+            val ref = providers.environmentVariable("GITHUB_REF_NAME").orElse("main").get()
+            localDirectory.set(file("src"))
+            remoteUrl("https://github.com/buszi/Respawn/tree/$ref/respawn/src")
+            remoteLineSuffix.set("#L")
+        }
+
+        // Make types from dependencies (MutableStateFlow, KSerializer, SavedStateHandle, ...) clickable.
+        externalDocumentationLinks.register("kotlinx.coroutines") {
+            url("https://kotlinlang.org/api/kotlinx.coroutines/")
+        }
+        externalDocumentationLinks.register("kotlinx.serialization") {
+            url("https://kotlinlang.org/api/kotlinx.serialization/")
+        }
+        externalDocumentationLinks.register("androidx") {
+            url("https://developer.android.com/reference/kotlin/")
+            packageListUrl("https://developer.android.com/reference/kotlin/androidx/package-list")
+        }
     }
 }

@@ -1,0 +1,54 @@
+name: Bug report
+description: Something doesn't work as expected
+labels: [bug]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: What did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: How to reproduce
+      description: |
+        The smallest code that shows the problem: your state class and how you create the flow.
+        If it involves process death, say how you triggered it (e.g. `adb shell am kill`).
+      render: kotlin
+    validations:
+      required: true
+  - type: input
+    id: respawn-version
+    attributes:
+      label: Respawn version
+      placeholder: e.g. 1.2.0
+    validations:
+      required: true
+  - type: input
+    id: kotlin-version
+    attributes:
+      label: Kotlin version
+      placeholder: e.g. 2.3.0
+    validations:
+      required: true
+  - type: dropdown
+    id: platforms
+    attributes:
+      label: Platforms
+      multiple: true
+      options:
+        - Android
+        - iOS
+        - JVM (desktop)
+        - JS
+        - Wasm
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or stack trace
+      description: Include any `Respawn:` lines or errors from your error handler.
+      render: text
