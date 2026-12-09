@@ -124,7 +124,7 @@ class MyViewModel(
 
 1. **Create the flow before calling `onInit`, `onRestore` or `isRestored`** for its key. Whether state was restored is only known once Respawn has tried to decode it; called earlier, they report a fresh start.
 2. **Give every flow in a `ViewModel` its own key.** Two flows on the same key overwrite each other's saved state.
-3. **Keep the saved state small.** It's stored in the OS's saved state, which has size limits; see [`@Transient`](#performance--memory-using-transient) below.
+3. **Keep the saved state small.** It's stored in the OS's saved state, which has a hard size limit; see [How Big Can Saved State Be?](#how-big-can-saved-state-be) for real numbers.
 
 The bundled [lint checks](#built-in-lint-checks) catch the first two in Android projects.
 
@@ -178,6 +178,78 @@ init {
     }.onRestore {
         loadCachedFeedFromDatabase(state.value.selectedTab)
     }
+}
+```
+
+---
+
+## How Big Can Saved State Be?
+
+When your app goes to the background, Android sends the activity's whole saved state to the system in a single binder transaction. If it's too big, the app crashes with `TransactionTooLargeException`.
+
+These numbers were measured with Respawn 1.2.0 on an Android 16 (API 36) emulator, by saving more and more screens until the app crashed:
+
+- **The app crashes at about 520 KB of total saved state**, not the 1 MB that's often quoted.
+- **That budget is shared by everything the activity saves**: the state of every screen on the back stack (with multiple back stacks, every tab's stack, not just the visible one), Compose `rememberSaveable` values, navigation's own state, fragments, and other libraries.
+- **Android recommends staying under 50 KB** in total.
+
+### Real-world examples
+
+An **order details screen**: header, status, description, a timeline of updates, attached files, line items and an error dialog. Most of it comes from a local database.
+
+| What's saved | Size per screen | Screens before crash |
+|---|---|---|
+| Everything (300-char description, 5 updates, 3 files, 8 line items) | 12 KB | 43 |
+| Everything, for a large order (2,000-char description, 30 updates, 15 files, 50 line items) | 60 KB | 8 |
+| **Only UI state**: id, flags, error dialog; database data `@Transient` | **0.7 KB** | **668** |
+
+An **event creation form** with about 40 fields: dates, a rich-text description, participants, attachments, toggles and validation errors.
+
+| What's saved | Size per screen | Screens before crash |
+|---|---|---|
+| **The user's input**; dropdown options and loading flag `@Transient` (1,000-char description, 5 participants, 3 attachments) | **6.3 KB** | **80** |
+| The same, plus 30 dropdown options | 16 KB | 32 |
+| Worst-case input (10,000-char description, 50 participants, 10 attachments) | 29 KB | 17 |
+
+Saving took 0.05–3 ms per screen on the emulator. It happens on the main thread, for all screens at once, so expect it to be several times slower on low-end phones.
+
+What that state looks like in code:
+
+```kotlin
+@Serializable
+data class EventFormState(
+    val title: String = "",
+    val descriptionHtml: String = "",
+    val startDateTime: LocalDateTime? = null,
+    val endDateTime: LocalDateTime? = null,
+    val endDateTimeError: Message? = null,
+    val selectedVenue: SelectedItem? = null,
+    val participantIds: List<Long> = emptyList(),
+    val attachments: List<Attachment> = emptyList(),
+    val currentStep: FormStep = FormStep.BASICS,
+    val showExitConfirmation: Boolean = false,
+    @Transient val venueOptions: List<VenueOption> = emptyList(), // reloaded from the database
+    @Transient val isLoading: Boolean = false,                    // never restore a spinner
+)
+```
+
+### Guidelines
+
+- **A few KB per screen is safe** with any realistic back stack. An empty state costs about 100 bytes, because default values aren't saved.
+- **Don't save what you can reload.** Lists from a database or network, dropdown options and anything cached belong in `@Transient`. In the details screen above, that made the state 17 times smaller.
+- **Cap unbounded user input.** Strings take 2 bytes per character, so a text field with about 250,000 characters crashes the app on its own. Watch for rich-text editors that store pasted images inline as base64.
+- **Watch lists that grow with real data.** A list of selected IDs may hold 5 items in testing and 2,000 for a power user.
+- **Never save loading flags.** A restored `isLoading = true` shows a spinner that never stops.
+
+To check your own state, measure it in an Android test:
+
+```kotlin
+val parcel = Parcel.obtain()
+try {
+    parcel.writeBundle(encodeToSavedState(MyScreenState(/* realistic data */)))
+    println("Saved state: ${parcel.dataSize()} bytes")
+} finally {
+    parcel.recycle()
 }
 ```
 
