@@ -13,7 +13,11 @@ import kotlin.contracts.contract
  * 
  * **Note:** This function will only return a reliable value *after* [respawnMutableStateFlow] 
  * has been called for the given key, as decoding must be attempted to determine success.
- * 
+ *
+ * The flag is stored in this [SavedStateHandle] under `key + `[RespawnDefaults.IS_RESTORED_APPENDIX]
+ * (e.g. `respawn_state_restored`), so it is persisted along with the state and appears in
+ * [SavedStateHandle.keys]. Avoid using that key for your own values.
+ *
  * @param key The state key to check.
  * @return `true` if the state was restored and successfully decoded, `false` otherwise.
  */
