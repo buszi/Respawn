@@ -1,0 +1,32 @@
+public final class io/buszi/respawn/IsRestoredKt {
+	public static final fun isRestored (Landroidx/lifecycle/SavedStateHandle;)Z
+	public static final fun isRestored (Landroidx/lifecycle/SavedStateHandle;Ljava/lang/String;)Z
+	public static synthetic fun isRestored$default (Landroidx/lifecycle/SavedStateHandle;Ljava/lang/String;ILjava/lang/Object;)Z
+	public static final fun onInit (Landroidx/lifecycle/SavedStateHandle;Ljava/lang/String;Lkotlin/jvm/functions/Function0;)Landroidx/lifecycle/SavedStateHandle;
+	public static synthetic fun onInit$default (Landroidx/lifecycle/SavedStateHandle;Ljava/lang/String;Lkotlin/jvm/functions/Function0;ILjava/lang/Object;)Landroidx/lifecycle/SavedStateHandle;
+	public static final fun onRestore (Landroidx/lifecycle/SavedStateHandle;Ljava/lang/String;Lkotlin/jvm/functions/Function0;)Landroidx/lifecycle/SavedStateHandle;
+	public static synthetic fun onRestore$default (Landroidx/lifecycle/SavedStateHandle;Ljava/lang/String;Lkotlin/jvm/functions/Function0;ILjava/lang/Object;)Landroidx/lifecycle/SavedStateHandle;
+}
+
+public final class io/buszi/respawn/Respawn {
+	public static final field INSTANCE Lio/buszi/respawn/Respawn;
+	public final fun getErrorHandler ()Lio/buszi/respawn/RespawnErrorHandler;
+	public final fun getPrintErrorHandler ()Lio/buszi/respawn/RespawnErrorHandler;
+	public final fun setErrorHandler (Lio/buszi/respawn/RespawnErrorHandler;)V
+}
+
+public final class io/buszi/respawn/RespawnDefaults {
+	public static final field DEFAULT_KEY Ljava/lang/String;
+	public static final field INSTANCE Lio/buszi/respawn/RespawnDefaults;
+	public static final field IS_RESTORED_APPENDIX Ljava/lang/String;
+}
+
+public abstract interface class io/buszi/respawn/RespawnErrorHandler {
+	public abstract fun onSerializationError (Ljava/lang/String;Ljava/lang/Throwable;)V
+}
+
+public final class io/buszi/respawn/RespawnMutableStateFlowKt {
+	public static final fun respawnMutableStateFlow (Landroidx/lifecycle/SavedStateHandle;Lkotlinx/serialization/KSerializer;Lkotlin/jvm/functions/Function0;Ljava/lang/String;Landroidx/savedstate/serialization/SavedStateConfiguration;Lkotlin/jvm/functions/Function1;)Lkotlinx/coroutines/flow/MutableStateFlow;
+	public static synthetic fun respawnMutableStateFlow$default (Landroidx/lifecycle/SavedStateHandle;Lkotlinx/serialization/KSerializer;Lkotlin/jvm/functions/Function0;Ljava/lang/String;Landroidx/savedstate/serialization/SavedStateConfiguration;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lkotlinx/coroutines/flow/MutableStateFlow;
+}
+

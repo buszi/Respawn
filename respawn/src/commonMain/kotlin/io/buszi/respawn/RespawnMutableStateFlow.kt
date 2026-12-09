@@ -37,7 +37,7 @@ import kotlin.contracts.contract
  */
 @OptIn(ExperimentalContracts::class)
 @MainThread
-fun <T> SavedStateHandle.respawnMutableStateFlow(
+public fun <T> SavedStateHandle.respawnMutableStateFlow(
     serializer: KSerializer<T>,
     init: () -> T,
     key: String = RespawnDefaults.DEFAULT_KEY,
@@ -93,7 +93,7 @@ fun <T> SavedStateHandle.respawnMutableStateFlow(
  */
 @OptIn(ExperimentalContracts::class)
 @MainThread
-inline fun <reified T> SavedStateHandle.respawnMutableStateFlow(
+public inline fun <reified T> SavedStateHandle.respawnMutableStateFlow(
     noinline init: () -> T,
     key: String = RespawnDefaults.DEFAULT_KEY,
     configuration: SavedStateConfiguration = SavedStateConfiguration.DEFAULT,

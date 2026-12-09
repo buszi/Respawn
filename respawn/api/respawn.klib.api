@@ -1,0 +1,36 @@
+// Klib ABI Dump
+// Targets: [iosArm64, iosSimulatorArm64, js, wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <Respawn:respawn>
+abstract fun interface io.buszi.respawn/RespawnErrorHandler { // io.buszi.respawn/RespawnErrorHandler|null[0]
+    abstract fun onSerializationError(kotlin/String, kotlin/Throwable) // io.buszi.respawn/RespawnErrorHandler.onSerializationError|onSerializationError(kotlin.String;kotlin.Throwable){}[0]
+}
+
+final object io.buszi.respawn/Respawn { // io.buszi.respawn/Respawn|null[0]
+    final val PrintErrorHandler // io.buszi.respawn/Respawn.PrintErrorHandler|{}PrintErrorHandler[0]
+        final fun <get-PrintErrorHandler>(): io.buszi.respawn/RespawnErrorHandler // io.buszi.respawn/Respawn.PrintErrorHandler.<get-PrintErrorHandler>|<get-PrintErrorHandler>(){}[0]
+
+    final var errorHandler // io.buszi.respawn/Respawn.errorHandler|{}errorHandler[0]
+        final fun <get-errorHandler>(): io.buszi.respawn/RespawnErrorHandler // io.buszi.respawn/Respawn.errorHandler.<get-errorHandler>|<get-errorHandler>(){}[0]
+        final fun <set-errorHandler>(io.buszi.respawn/RespawnErrorHandler) // io.buszi.respawn/Respawn.errorHandler.<set-errorHandler>|<set-errorHandler>(io.buszi.respawn.RespawnErrorHandler){}[0]
+}
+
+final object io.buszi.respawn/RespawnDefaults { // io.buszi.respawn/RespawnDefaults|null[0]
+    final const val DEFAULT_KEY // io.buszi.respawn/RespawnDefaults.DEFAULT_KEY|{}DEFAULT_KEY[0]
+        final fun <get-DEFAULT_KEY>(): kotlin/String // io.buszi.respawn/RespawnDefaults.DEFAULT_KEY.<get-DEFAULT_KEY>|<get-DEFAULT_KEY>(){}[0]
+    final const val IS_RESTORED_APPENDIX // io.buszi.respawn/RespawnDefaults.IS_RESTORED_APPENDIX|{}IS_RESTORED_APPENDIX[0]
+        final fun <get-IS_RESTORED_APPENDIX>(): kotlin/String // io.buszi.respawn/RespawnDefaults.IS_RESTORED_APPENDIX.<get-IS_RESTORED_APPENDIX>|<get-IS_RESTORED_APPENDIX>(){}[0]
+}
+
+final val io.buszi.respawn/isRestored // io.buszi.respawn/isRestored|@androidx.lifecycle.SavedStateHandle{}isRestored[0]
+    final fun (androidx.lifecycle/SavedStateHandle).<get-isRestored>(): kotlin/Boolean // io.buszi.respawn/isRestored.<get-isRestored>|<get-isRestored>@androidx.lifecycle.SavedStateHandle(){}[0]
+
+final fun (androidx.lifecycle/SavedStateHandle).io.buszi.respawn/isRestored(kotlin/String = ...): kotlin/Boolean // io.buszi.respawn/isRestored|isRestored@androidx.lifecycle.SavedStateHandle(kotlin.String){}[0]
+final fun <#A: kotlin/Any?> (androidx.lifecycle/SavedStateHandle).io.buszi.respawn/respawnMutableStateFlow(kotlinx.serialization/KSerializer<#A>, kotlin/Function0<#A>, kotlin/String = ..., androidx.savedstate.serialization/SavedStateConfiguration = ..., kotlin/Function1<kotlin/Throwable, kotlin/Unit>? = ...): kotlinx.coroutines.flow/MutableStateFlow<#A> // io.buszi.respawn/respawnMutableStateFlow|respawnMutableStateFlow@androidx.lifecycle.SavedStateHandle(kotlinx.serialization.KSerializer<0:0>;kotlin.Function0<0:0>;kotlin.String;androidx.savedstate.serialization.SavedStateConfiguration;kotlin.Function1<kotlin.Throwable,kotlin.Unit>?){0§<kotlin.Any?>}[0]
+final inline fun (androidx.lifecycle/SavedStateHandle).io.buszi.respawn/onInit(kotlin/String = ..., kotlin/Function0<kotlin/Unit>): androidx.lifecycle/SavedStateHandle // io.buszi.respawn/onInit|onInit@androidx.lifecycle.SavedStateHandle(kotlin.String;kotlin.Function0<kotlin.Unit>){}[0]
+final inline fun (androidx.lifecycle/SavedStateHandle).io.buszi.respawn/onRestore(kotlin/String = ..., kotlin/Function0<kotlin/Unit>): androidx.lifecycle/SavedStateHandle // io.buszi.respawn/onRestore|onRestore@androidx.lifecycle.SavedStateHandle(kotlin.String;kotlin.Function0<kotlin.Unit>){}[0]
+final inline fun <#A: reified kotlin/Any?> (androidx.lifecycle/SavedStateHandle).io.buszi.respawn/respawnMutableStateFlow(noinline kotlin/Function0<#A>, kotlin/String = ..., androidx.savedstate.serialization/SavedStateConfiguration = ..., noinline kotlin/Function1<kotlin/Throwable, kotlin/Unit>? = ...): kotlinx.coroutines.flow/MutableStateFlow<#A> // io.buszi.respawn/respawnMutableStateFlow|respawnMutableStateFlow@androidx.lifecycle.SavedStateHandle(kotlin.Function0<0:0>;kotlin.String;androidx.savedstate.serialization.SavedStateConfiguration;kotlin.Function1<kotlin.Throwable,kotlin.Unit>?){0§<kotlin.Any?>}[0]

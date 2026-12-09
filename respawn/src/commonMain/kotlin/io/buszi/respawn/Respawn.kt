@@ -8,7 +8,7 @@ import kotlin.concurrent.Volatile
  * Set an app-wide handler with [Respawn.errorHandler], typically during application startup,
  * to forward these errors to your logger or crash reporter.
  */
-fun interface RespawnErrorHandler {
+public fun interface RespawnErrorHandler {
     /**
      * Called when encoding or decoding the state stored under [key] fails.
      *
@@ -18,19 +18,19 @@ fun interface RespawnErrorHandler {
      * @param key The key of the state that failed.
      * @param error The exception thrown by the serializer.
      */
-    fun onSerializationError(key: String, error: Throwable)
+    public fun onSerializationError(key: String, error: Throwable)
 }
 
 /**
  * Global configuration for the Respawn library.
  */
-object Respawn {
+public object Respawn {
     /**
      * The default [RespawnErrorHandler], which prints the error with [println].
      *
      * Printed output ends up in Logcat on Android, stdout on JVM and the console on JS and Wasm.
      */
-    val PrintErrorHandler: RespawnErrorHandler = RespawnErrorHandler { key, error ->
+    public val PrintErrorHandler: RespawnErrorHandler = RespawnErrorHandler { key, error ->
         println("Respawn: serialization failed for key '$key': $error")
     }
 
@@ -46,5 +46,5 @@ object Respawn {
      * ```
      */
     @Volatile
-    var errorHandler: RespawnErrorHandler = PrintErrorHandler
+    public var errorHandler: RespawnErrorHandler = PrintErrorHandler
 }

@@ -22,14 +22,14 @@ import kotlin.contracts.contract
  * @return `true` if the state was restored and successfully decoded, `false` otherwise.
  */
 @MainThread
-fun SavedStateHandle.isRestored(key: String = DEFAULT_KEY): Boolean =
+public fun SavedStateHandle.isRestored(key: String = DEFAULT_KEY): Boolean =
     get<Boolean>(key + IS_RESTORED_APPENDIX) ?: false
 
 /**
  * Checks if the default state was successfully restored from process death.
  * Must be called after `respawnMutableStateFlow` has been initialized for the default key.
  */
-val SavedStateHandle.isRestored: Boolean
+public val SavedStateHandle.isRestored: Boolean
     @MainThread get() = isRestored()
 
 /**
@@ -44,7 +44,7 @@ val SavedStateHandle.isRestored: Boolean
  */
 @OptIn(ExperimentalContracts::class)
 @MainThread
-inline fun SavedStateHandle.onInit(
+public inline fun SavedStateHandle.onInit(
     key: String = DEFAULT_KEY,
     init: () -> Unit,
 ): SavedStateHandle {
@@ -69,7 +69,7 @@ inline fun SavedStateHandle.onInit(
  */
 @OptIn(ExperimentalContracts::class)
 @MainThread
-inline fun SavedStateHandle.onRestore(
+public inline fun SavedStateHandle.onRestore(
     key: String = DEFAULT_KEY,
     restore: () -> Unit,
 ): SavedStateHandle {
